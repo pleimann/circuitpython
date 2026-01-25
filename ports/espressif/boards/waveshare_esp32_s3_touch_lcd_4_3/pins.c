@@ -83,10 +83,11 @@ static const mp_rom_map_elem_t board_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR_SCL), MP_ROM_PTR(&pin_GPIO9)},
     {MP_ROM_QSTR(MP_QSTR_SDA), MP_ROM_PTR(&pin_GPIO8)},
 
-    // Touch controller GT911 pins
+    // Touch controller GT911 pins and I2C address
     {MP_ROM_QSTR(MP_QSTR_TOUCH_SCL), MP_ROM_PTR(&pin_GPIO9)},
     {MP_ROM_QSTR(MP_QSTR_TOUCH_SDA), MP_ROM_PTR(&pin_GPIO8)},
     {MP_ROM_QSTR(MP_QSTR_TOUCH_INT), MP_ROM_PTR(&pin_GPIO4)},
+    {MP_ROM_QSTR(MP_QSTR_TOUCH_I2C_ADDR), MP_ROM_INT(0x14)},
     // Note: TOUCH_RST is on CH422G EXIO1, controlled via I2C expander
 
     // SD card SPI pins
