@@ -141,6 +141,7 @@ void common_hal_dotclockframebuffer_framebuffer_construct(dotclockframebuffer_fr
     cfg->flags.disp_active_low = 0;
     cfg->flags.refresh_on_demand = 0;
     cfg->flags.fb_in_psram = 1; // allocate frame buffer in PSRAM
+    cfg->bounce_buffer_size_px = 10 * width; // Bounce buffer for stable PSRAM access
 
     esp_err_t ret = esp_lcd_new_rgb_panel(&self->panel_config, &self->panel_handle);
     CHECK_ESP_RESULT(ret);
