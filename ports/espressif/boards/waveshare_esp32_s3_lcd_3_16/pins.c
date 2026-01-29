@@ -70,7 +70,7 @@ static const mp_rom_map_elem_t tft_timings_table[] = {
     { MP_ROM_QSTR(MP_QSTR_vsync_back_porch), MP_ROM_INT(20) },
     { MP_ROM_QSTR(MP_QSTR_vsync_idle_low), MP_ROM_FALSE },
     { MP_ROM_QSTR(MP_QSTR_de_idle_high), MP_ROM_FALSE },
-    { MP_ROM_QSTR(MP_QSTR_pclk_active_high), MP_ROM_TRUE },
+    { MP_ROM_QSTR(MP_QSTR_pclk_active_high), MP_ROM_FALSE },
     { MP_ROM_QSTR(MP_QSTR_pclk_idle_high), MP_ROM_FALSE },
 };
 MP_DEFINE_CONST_DICT(tft_timings_dict, tft_timings_table);
@@ -93,8 +93,11 @@ static const mp_rom_map_elem_t board_module_globals_table[] = {
     { MP_ROM_QSTR(MP_QSTR_BOOT), MP_ROM_PTR(&pin_GPIO0) },
 
     // I2C (for PCF85063 RTC and QMI8658 IMU)
-    { MP_ROM_QSTR(MP_QSTR_SDA), MP_ROM_PTR(&pin_GPIO6) },
+    { MP_ROM_QSTR(MP_QSTR_SDA), MP_ROM_PTR(&pin_GPIO15) },
     { MP_ROM_QSTR(MP_QSTR_SCL), MP_ROM_PTR(&pin_GPIO7) },
+
+    // TFT Backlight (directly connected to GPIO6)
+    { MP_ROM_QSTR(MP_QSTR_TFT_BACKLIGHT), MP_ROM_PTR(&pin_GPIO6) },
 
     // SD Card (SDMMC 1-bit mode)
     // Note: These pins are shared with TFT SPI init pins (GPIO1, GPIO2)

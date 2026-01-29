@@ -12,7 +12,7 @@
 #define MICROPY_HW_MCU_NAME         "ESP32S3"
 
 // I2C for onboard RTC (PCF85063) and IMU (QMI8658)
-#define DEFAULT_I2C_BUS_SDA (&pin_GPIO6)
+#define DEFAULT_I2C_BUS_SDA (&pin_GPIO15)
 #define DEFAULT_I2C_BUS_SCL (&pin_GPIO7)
 
 // UART pins

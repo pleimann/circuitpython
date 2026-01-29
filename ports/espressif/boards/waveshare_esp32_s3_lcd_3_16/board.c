@@ -13,6 +13,8 @@
 #include "shared-module/displayio/__init__.h"
 
 #include "driver/gpio.h"
+#include "driver/ledc.h"
+#include "esp_err.h"
 #include "esp_rom_sys.h"
 
 // 3-wire SPI pins for ST7701S initialization
@@ -20,6 +22,9 @@
 #define TFT_SCK_PIN  GPIO_NUM_2
 #define TFT_MOSI_PIN GPIO_NUM_1
 #define TFT_RST_PIN  GPIO_NUM_16
+
+// Backlight pin
+#define TFT_BL_PIN   GPIO_NUM_6
 
 // ST7701S initialization sequence for 320x820 display
 // From Waveshare ESP32-S3-LCD-3.16 demo code
@@ -152,11 +157,8 @@ static void st7701s_send_init_sequence(void) {
         }
     }
 
-    // Reset GPIO pins to allow other uses (SD card shares GPIO1, GPIO2)
-    gpio_reset_pin(TFT_CS_PIN);
-    gpio_reset_pin(TFT_SCK_PIN);
-    gpio_reset_pin(TFT_MOSI_PIN);
-    // Keep RST high to maintain display operation
+    // Keep CS high and RST high after init
+    gpio_set_level(TFT_CS_PIN, 1);
     gpio_set_level(TFT_RST_PIN, 1);
 }
 
@@ -171,9 +173,46 @@ static const mcu_pin_obj_t *red_pins[] = {
     &pin_GPIO17, &pin_GPIO46, &pin_GPIO3, &pin_GPIO8, &pin_GPIO18
 };
 
+// Use LEDC channel 7 and timer 3 to avoid conflicts with CircuitPython PWM
+#define BL_LEDC_CHANNEL LEDC_CHANNEL_7
+#define BL_LEDC_TIMER   LEDC_TIMER_3
+
+static void backlight_init(void) {
+    // Use PWM (LEDC) for backlight
+    ledc_timer_config_t timer_conf = {
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .duty_resolution = LEDC_TIMER_8_BIT,
+        .timer_num = BL_LEDC_TIMER,
+        .freq_hz = 5000,  // 5kHz
+        .clk_cfg = LEDC_AUTO_CLK,
+    };
+    ESP_ERROR_CHECK_WITHOUT_ABORT(ledc_timer_config(&timer_conf));
+
+    ledc_channel_config_t ledc_conf = {
+        .gpio_num = TFT_BL_PIN,
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .channel = BL_LEDC_CHANNEL,
+        .intr_type = LEDC_INTR_DISABLE,
+        .timer_sel = BL_LEDC_TIMER,
+        .duty = 0,  // Full brightness (active-low backlight)
+        .hpoint = 0,
+    };
+    ESP_ERROR_CHECK_WITHOUT_ABORT(ledc_channel_config(&ledc_conf));
+
+    // Explicitly set and update duty (0 = full brightness for active-low)
+    ledc_set_duty(LEDC_LOW_SPEED_MODE, BL_LEDC_CHANNEL, 0);
+    ledc_update_duty(LEDC_LOW_SPEED_MODE, BL_LEDC_CHANNEL);
+}
+
 static void display_init(void) {
+    // Turn on backlight first using PWM
+    backlight_init();
+
     // Send ST7701S initialization sequence via 3-wire SPI
     st7701s_send_init_sequence();
+
+    // Keep reset pin high and prevent it from being reset
+    common_hal_never_reset_pin(&pin_GPIO16);
 
     // Create the dotclock framebuffer
     dotclockframebuffer_framebuffer_obj_t *framebuffer = &allocate_display_bus_or_raise()->dotclock;
@@ -194,7 +233,7 @@ static void display_init(void) {
         6, 30, 30, false,   // hsync: pulse, back porch, front porch, idle low
         40, 20, 20, false,  // vsync: pulse, back porch, front porch, idle low
         false,          // de_idle_high
-        false,          // pclk_active_high (changed to false)
+        false,          // pclk_active_high
         false,          // pclk_idle_high
         0               // overscan_left
         );
@@ -212,6 +251,12 @@ static void display_init(void) {
 
 void board_init(void) {
     display_init();
+}
+
+void reset_board(void) {
+    // Re-enable backlight after reset (0 = full brightness for active-low)
+    ledc_set_duty(LEDC_LOW_SPEED_MODE, BL_LEDC_CHANNEL, 0);
+    ledc_update_duty(LEDC_LOW_SPEED_MODE, BL_LEDC_CHANNEL);
 }
 
 // Use the MP_WEAK supervisor/shared/board.c versions of routines not defined here.
