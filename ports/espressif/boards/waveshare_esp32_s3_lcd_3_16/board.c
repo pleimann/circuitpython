@@ -244,7 +244,7 @@ static void display_init(void) {
     common_hal_framebufferio_framebufferdisplay_construct(
         display,
         framebuffer,
-        0,      // rotation
+        90,     // rotation - 90° counterclockwise
         true    // auto-refresh
         );
 }
