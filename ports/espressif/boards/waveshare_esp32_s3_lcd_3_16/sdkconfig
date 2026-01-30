@@ -5,6 +5,13 @@
 # Component config
 #
 #
+# ESP-Driver:LCD Controller Configurations
+#
+# Disable LCD_RGB_RESTART_IN_VSYNC for display stability on this panel
+# CONFIG_LCD_RGB_RESTART_IN_VSYNC is not set
+#
+# end of ESP-Driver:LCD Controller Configurations
+#
 # LWIP
 #
 # end of LWIP
